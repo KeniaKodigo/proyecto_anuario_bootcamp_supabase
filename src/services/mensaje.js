@@ -1,14 +1,24 @@
+import { supabase } from '../lib/supabaseClient'
 
-// 1. Traer todos los mensajes, del más nuevo al más viejo
 export async function obtenerMensajes() {
-    // TODO
-    return []
+    const { data, error } = await supabase
+        .from('mensajes')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+    if (error) throw error
+    return data
 }
 
-// 2. Publicar un mensaje nuevo
 export async function crearMensaje(nuevoMensaje) {
-    // TODO
-    return null
+    const { data, error } = await supabase
+        .from('mensajes')
+        .insert(nuevoMensaje)
+        .select()
+        .single()
+
+    if (error) throw error
+    return data
 }
 
 // 3. Borrar un mensaje propio
