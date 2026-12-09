@@ -1,11 +1,23 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { iniciarSesion, traducirError } from '../services/auth.js'
+import Mensaje from '../components/Mensaje.jsx'
 
 export default function Login() {
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
+    const [error, setError] = useState(null)
+    const navigate = useNavigate()
 
+    // 👈 UN SOLO onSubmit (se borró el que solo hacía console.log)
     async function onSubmit(datos) {
-        console.log('Login:', datos.email)
+        setError(null)
+        try {
+            await iniciarSesion(datos)
+            navigate('/mi-perfil')
+        } catch (err) {
+            setError(traducirError(err))
+        }
     }
 
     return (
@@ -14,6 +26,8 @@ export default function Login() {
                 <h1>Iniciar sesión</h1>
                 <p>¿No tienes cuenta? <Link to="/registro">Regístrate</Link></p>
             </div>
+
+            {error && <Mensaje tipo="error" texto={error} />}
 
             <form className="formulario angosto tarjeta" onSubmit={handleSubmit(onSubmit)}>
                 <div className="campo">

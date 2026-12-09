@@ -1,11 +1,26 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { registrarse, traducirError } from '../services/auth.js'
+import Mensaje from '../components/Mensaje.jsx'
 
 export default function Registro() {
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
+    const [aviso, setAviso] = useState(null)
+    const navigate = useNavigate()
 
     async function onSubmit(datos) {
-        console.log('Registro:', datos.nombre, datos.email)
+        setAviso(null)
+        try {
+            const { session } = await registrarse({ ...datos, nombre: datos.nombre.trim() })
+            if (session) {
+                navigate('/mi-perfil') // "Confirm email" apagado: ya tiene sesión
+            } else {
+                setAviso({ tipo: 'info', texto: 'Revisa tu correo para confirmar la cuenta.' })
+            }
+        } catch (err) {
+            setAviso({ tipo: 'error', texto: traducirError(err) })
+        }
     }
 
     return (
@@ -14,6 +29,8 @@ export default function Registro() {
                 <h1>Crear cuenta</h1>
                 <p>¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link></p>
             </div>
+
+            {aviso && <Mensaje tipo={aviso.tipo} texto={aviso.texto} />}
 
             <form className="formulario angosto tarjeta" onSubmit={handleSubmit(onSubmit)}>
                 <div className="campo">
